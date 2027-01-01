@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#8f2f24">
+<title>Xigai-Recite · 习概主观题背诵</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="app-header">
+  <a class="brand" href="#today" id="brandLink" aria-label="Xigai-Recite 首页">
+    <span class="brand-mark">习</span>
+    <span class="brand-text"><strong>Xigai-Recite</strong><small>习概主观题背诵</small></span>
+  </a>
+  <nav class="main-nav" id="mainNav" aria-label="主导航">
+    <button class="nav-btn active" data-view="today">今天</button>
+    <button class="nav-btn" data-view="speed">速通</button>
+    <button class="nav-btn" data-view="study">背题</button>
+    <button class="nav-btn" data-view="library">手册</button>
+    <button class="nav-btn" data-view="leech">生疏本<span class="nav-badge" id="leechBadge">0</span></button>
+    <button class="nav-btn" data-view="stats">统计</button>
+    <button class="nav-btn" data-view="settings">设置</button>
+  </nav>
+  <div class="streak-chip" id="headerStreak" title="连续学习天数"><span class="streak-dot"></span><span id="streakText">0 天</span></div>
+</header>
+
+<main class="app-main">
+  <!-- 今天 -->
+  <section class="view active" id="view-today">
+    <div class="today-grid">
+      <section class="card hero">
+        <div class="hero-copy">
+          <p class="eyebrow" id="todayDate"></p>
+          <h1>今日题目</h1>
+          <p class="hero-sub" id="heroSub">看题目，先列答案要点，再展开成段；记住的交给间隔重复。</p>
+          <div class="hero-actions">
+            <button class="btn primary" id="startDailyBtn">开始今日任务</button>
+            <button class="btn speed" id="goSpeedBtn">冲刺速通</button>
+            <button class="btn ghost" id="randomDrillBtn">随机抽题</button>
+          </div>
+          <p class="hero-hint" id="heroHint"></p>
+        </div>
+        <div class="ring-wrap" aria-label="今日进度">
+          <svg class="ring" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" class="ring-track"></circle>
+            <circle cx="60" cy="60" r="50" class="ring-fill" id="goalRing"></circle>
+          </svg>
+          <div class="ring-center"><strong id="goalDone">0</strong><span>/ <span id="goalTarget">25</span> 题</span></div>
+        </div>
+      </section>
+      <aside class="today-side">
+        <div class="card due-card">
+          <div class="due-row"><span class="due-num" id="dueCount">0</span><span class="due-label">今日到期题目</span></div>
+          <div class="due-row"><span class="due-num teal" id="newAvail">0</span><span class="due-label">可学新题（今日额度内）</span></div>
+          <button class="btn text-btn" id="startDueOnlyBtn">只复习到期题目</button>
+        </div>
+        <div class="mini-stats" id="miniStats"></div>
+      </aside>
+    </div>
+
+    <h2 class="section-title">主观题专项</h2>
+    <div class="quick-grid" id="quickModes"></div>
+    <div class="quick-strip" id="quickStrip"></div>
+
+    <div class="card chapters-card">
+      <div class="card-head">
+        <h2 class="section-title">章节进度</h2>
+        <button class="btn text-btn" id="goLibraryBtn">打开题目手册 →</button>
+      </div>
+      <div class="chapter-list" id="todayChapters"></div>
+    </div>
+    <p class="footnote">方法：先看题目列答案要点，再展开成段；间隔重复安排复习。答不出的题目会自动缩短下次复习间隔。</p>
+  </section>
+
+  <!-- 冲刺速通 -->
+  <section class="view" id="view-speed">
+    <div class="page-head">
+      <div><h1>冲刺速通</h1><p class="muted">从论述/材料题入手，只刷主观题；按“生疏优先”排序，两键快刷，适合考前冲刺。</p></div>
+    </div>
+    <div class="card speed-hero" id="speedHero"></div>
+    <h2 class="section-title">选择节奏</h2>
+    <div class="speed-presets" id="speedPresets"></div>
+    <div class="card speed-rules">
+      <h3>速通规则</h3>
+      <ul class="tips">
+        <li>核心题 = 论述 / 材料题；全量 = 论述 / 材料题 + 要点简答题，全部按“题目—答案要点”呈现。</li>
+        <li>排序优先级：标星 / 答错过 → 新题 → 练过未掌握 → 已掌握，先攻最虚的地方。</li>
+        <li>每题只用“没记住 / 记住了”两键（键盘 1 / 2）；空格显示答案要点，没记住的会在本轮稍后重现。</li>
+        <li>每题先想在脑子里列点，再看答案核对；速通同样计入每日统计与生疏本。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 背诵 -->
+  <section class="view" id="view-study">
+    <div class="study-wrap">
+      <div id="studySetup">
+        <div class="study-intro">
+          <h1>主观题背诵</h1>
+          <p>一题一题过：看题目先列答案要点，再展开成段；重点面向材料题与论述题。答错的题目会在本轮稍后重现。</p>
+        </div>
+        <div class="setup-grid" id="setupOptions"></div>
+        <div class="quick-strip" id="studyQuickStrip"></div>
+        <div class="card method-card">
+          <h3>三种主动回忆方式</h3>
+          <div class="method-list">
+            <div><b>回忆</b><span>看题目先列答案要点；想不起来先看每个要点的提示词，实在想不起来再看答案。</span></div>
+            <div><b>挖空</b><span>遮住答案要点里的关键词，点击空格逐一揭晓，专治“看着眼熟”。</span></div>
+            <div><b>默写</b><span>把要点打出来，系统比对关键词覆盖率，再对照答案要点。</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="studySession" class="hidden">
+        <div class="study-topbar">
+          <button class="btn ghost small" id="exitStudyBtn">← 退出本轮</button>
+          <div class="study-progress"><div class="bar"><i id="studyBar"></i></div><span id="studyCount"></span></div>
+          <button class="btn ghost small" id="starBtn">☆ 标记生疏</button>
+        </div>
+        <div class="mode-switch" id="modeSwitch" role="tablist" aria-label="回忆模式">
+          <button data-mode="recall" class="active">回忆</button>
+          <button data-mode="cloze">挖空</button>
+          <button data-mode="typing">默写</button>
+        </div>
+        <div class="card study-card" id="studyCard"></div>
+        <div class="study-tools" id="studyTools">
+          <button class="tool-btn" id="speakPromptBtn">读题</button>
+          <button class="tool-btn" id="speakAnswerBtn">读答案</button>
+          <span class="kbd-hint">空格 显示答案要点 · 1–4 评分 · Esc 退出本轮</span>
+        </div>
+        <div class="session-summary card hidden" id="studySummary"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 手册 -->
+  <section class="view" id="view-library">
+    <div class="library-head">
+      <div>
+        <h1>题目手册</h1>
+        <p class="muted">每道题先是题目，再列答案要点；按章遮挡自测，或直接“背这题”。</p>
+      </div>
+      <div class="search-box">
+        <span class="search-ico">⌕</span>
+        <input id="searchInput" type="search" placeholder="搜索题目、答案要点关键词…" autocomplete="off">
+        <button id="searchClear" class="search-clear hidden" aria-label="清空搜索">×</button>
+      </div>
+    </div>
+    <div id="searchPanel" class="hidden"></div>
+    <div id="libraryMain">
+      <div class="chapter-tabs" id="chapterTabs"></div>
+      <div id="chapterView"></div>
+    </div>
+  </section>
+
+  <!-- 生疏本 -->
+  <section class="view" id="view-leech">
+    <div class="page-head">
+      <div><h1>生疏本</h1><p class="muted">答错过的、反复遗忘的、你主动标记的题目与速记都在这里。</p></div>
+      <button class="btn primary" id="drillLeechBtn">重练生疏题</button>
+    </div>
+    <div class="filter-row" id="leechFilters">
+      <button class="filter-chip active" data-filter="all">全部</button>
+      <button class="filter-chip" data-filter="wrong">最近答错</button>
+      <button class="filter-chip" data-filter="star">已标星</button>
+      <button class="filter-chip" data-filter="leech">反复遗忘</button>
+    </div>
+    <div id="leechList"></div>
+  </section>
+
+  <!-- 统计 -->
+  <section class="view" id="view-stats">
+    <div class="page-head"><div><h1>学习统计</h1><p class="muted">数据保存在本机浏览器，可随时导出备份。</p></div></div>
+    <div class="stat-hero" id="statHero"></div>
+    <div class="stats-grid">
+      <div class="card"><h3>未来 7 天到期题目</h3><div class="forecast" id="forecastChart"></div></div>
+      <div class="card"><h3>题型掌握</h3><div id="typeStats"></div></div>
+    </div>
+    <div class="card"><div class="card-head"><h3>各章掌握进度</h3><span class="muted small" id="masterLegend"></span></div><div id="chapterStats"></div></div>
+    <div class="card"><h3>近 30 天学习热力</h3><div class="heatmap" id="heatmap"></div><div class="heatmap-legend"><span>少</span><i class="hm l0"></i><i class="hm l1"></i><i class="hm l2"></i><i class="hm l3"></i><i class="hm l4"></i><span>多</span></div></div>
+  </section>
+
+  <!-- 设置 -->
+  <section class="view" id="view-settings">
+    <div class="page-head"><div><h1>设置</h1><p class="muted">所有记录仅存于当前浏览器 localStorage，不会上传。</p></div></div>
+    <div class="settings-grid">
+      <div class="card">
+        <h3>学习节奏</h3>
+        <label class="field"><span>每日目标（题）</span><input type="number" id="setGoal" min="5" max="300" step="5"></label>
+        <label class="field"><span>每日新题上限</span><input type="number" id="setNew" min="0" max="200" step="1"></label>
+        <label class="field"><span>朗读语速 <em id="rateLabel"></em></span><input type="range" id="setRate" min="0.6" max="1.4" step="0.05"></label>
+        <p class="field-note">目标用于首页进度环；新题上限只约束“今日题目”的主观题，专项练习与考前速记抽查不受此限制。</p>
+      </div>
+      <div class="card">
+        <h3>数据备份</h3>
+        <p class="muted">换设备或清理浏览器前，记得导出进度 JSON。</p>
+        <div class="settings-actions">
+          <button class="btn" id="exportBtn">导出进度</button>
+          <label class="btn file-btn">导入进度<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+          <button class="btn danger" id="resetBtn">清空全部记录</button>
+        </div>
+        <p class="field-note" id="storageInfo"></p>
+      </div>
+    </div>
+    <div class="card help-card">
+      <h3>使用建议</h3>
+      <ol class="tips">
+        <li>核心练法：只看题目，先列出答案要点，再翻面核对；每道题都按“题目—答案要点”组织。</li>
+        <li>材料题、论述题优先：先刷“论述 / 材料题”，再用“要点简答题”补齐答题素材。</li>
+        <li>冲刺阶段直接用“速通”：两键快刷，没记住的题目本轮稍后重现，再回到今日题目巩固。</li>
+        <li>考前速记（提法、易错、提醒、一句话记忆）只作低频抽查，不占用每日题目额度。</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
