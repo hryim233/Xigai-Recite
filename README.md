@@ -47,17 +47,9 @@
 
 直接用浏览器打开 `index.html` 即可，无需构建、无需服务器。
 
-## 部署到 GitHub Pages
+## 在线使用
 
-**推荐：单独建一个仓库，让本目录内容位于仓库根目录。**
-
-1. 在 GitHub 新建仓库（例如 `xigai-recite`）。
-2. 把本目录（`xigai-recite/`）里的全部文件上传到仓库**根目录**：
-   `index.html`、`.nojekyll`、`css/`、`js/`、`README.md` 等。
-3. 仓库 `Settings → Pages`，Source 选择 `Deploy from a branch`，分支 `main`，目录 `/ (root)`，保存。
-4. 约 1 分钟后访问 `https://<你的用户名>.github.io/xigai-recite/`。
-
-> 注意：`index.html` 必须在仓库根目录。否则 GitHub Pages 会把 `README.md` 当作首页渲染。
+直接用浏览器访问 `https://hryim233.github.io/Xigai-Recite/`。
 
 ## 操作与快捷键
 
